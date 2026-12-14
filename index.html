@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="BPTrack" />
+    <title>BPTrack</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1>BPTrack</h1>
+        </div>
+        <button
+          type="button"
+          id="exportBtn"
+          class="btn btn-secondary"
+          title="Export all readings as CSV"
+        >
+          Export CSV
+        </button>
+      </header>
+
+      <section class="card entry-card" aria-label="New blood pressure reading">
+        <form id="entryForm" novalidate>
+          <div class="inputs-grid">
+            <label class="field" for="sysInput">
+              <span class="field-label">SYS</span>
+              <input
+                id="sysInput"
+                name="systolic"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="3"
+                autocomplete="off"
+                enterkeyhint="next"
+                placeholder="120"
+                aria-label="Systolic blood pressure in mmHg"
+              />
+              <span class="field-unit">mmHg</span>
+            </label>
+
+            <span class="slash" aria-hidden="true">/</span>
+
+            <label class="field" for="diaInput">
+              <span class="field-label">DIA</span>
+              <input
+                id="diaInput"
+                name="diastolic"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="3"
+                autocomplete="off"
+                enterkeyhint="next"
+                placeholder="80"
+                aria-label="Diastolic blood pressure in mmHg"
+              />
+              <span class="field-unit">mmHg</span>
+            </label>
+
+            <label class="field field-pulse" for="pulInput">
+              <span class="field-label">PULSE</span>
+              <input
+                id="pulInput"
+                name="pulse"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="3"
+                autocomplete="off"
+                enterkeyhint="done"
+                placeholder="72"
+                aria-label="Pulse in beats per minute"
+              />
+              <span class="field-unit">bpm</span>
+            </label>
+          </div>
+
+          <div class="timestamp-row">
+            <button
+              type="button"
+              id="timestampToggle"
+              class="timestamp-pill"
+              aria-expanded="false"
+              aria-controls="customTimestampWrap"
+            >
+              <span id="timestampLabel">Now</span>
+            </button>
+            <div id="customTimestampWrap" class="custom-timestamp" hidden>
+              <input
+                id="customTimestampInput"
+                type="datetime-local"
+                aria-label="Reading date and time"
+              />
+              <button type="button" id="resetTimestampBtn" class="link-btn">
+                Use Now
+              </button>
+            </div>
+          </div>
+
+          <p id="formError" class="form-error" role="alert" hidden></p>
+
+          <button type="submit" id="saveBtn" class="btn btn-primary btn-save">
+            Save Reading
+          </button>
+        </form>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <section class="history-section" aria-label="Saved readings">
+        <div class="history-header">
+          <h2>
+            History <span id="readingCount" class="count-badge">0</span>
+          </h2>
+          <div class="history-actions">
+            <label class="link-btn import-label" for="importInput">
+              Import CSV
+            </label>
+            <input
+              id="importInput"
+              type="file"
+              accept=".csv,text/csv"
+              hidden
+            />
+          </div>
+        </div>
+
+        <ul id="historyList" class="history-list"></ul>
+        <p id="emptyState" class="empty-state">
+          No readings yet. Tap SYS above to log your first reading.
+        </p>
+      </section>
+    </main>
+
+    <dialog id="editDialog" class="edit-dialog" aria-labelledby="editDialogTitle">
+      <form id="editForm" method="dialog" novalidate>
+        <h3 id="editDialogTitle">Edit Reading</h3>
+        <div class="edit-grid">
+          <label class="edit-field">
+            <span>Systolic (mmHg)</span>
+            <input
+              id="editSys"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="3"
+              required
+            />
+          </label>
+          <label class="edit-field">
+            <span>Diastolic (mmHg)</span>
+            <input
+              id="editDia"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="3"
+              required
+            />
+          </label>
+          <label class="edit-field">
+            <span>Pulse (bpm)</span>
+            <input
+              id="editPul"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="3"
+              required
+            />
+          </label>
+          <label class="edit-field edit-field-full">
+            <span>Date &amp; Time</span>
+            <input id="editTimestamp" type="datetime-local" required />
+          </label>
+        </div>
+        <p id="editError" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="cancelEditBtn" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary">Update</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
