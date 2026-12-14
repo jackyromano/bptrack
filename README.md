@@ -45,7 +45,16 @@ timestamp,systolic,diastolic,pulse
 
 ---
 
-## Running Locally & Installing on iPhone
+## Deployment & Usage
+
+### Live Deployment (GitHub Pages)
+- **App URL:** https://jackyromano.github.io/bptrack/
+- **Repository:** https://github.com/jackyromano/bptrack (deploys from `main` branch `/`)
+
+### Installing on iPhone
+1. Open **https://jackyromano.github.io/bptrack/** in **Safari** on your iPhone.
+2. Tap the **Share** button and select **Add to Home Screen**.
+3. Launch **BPTrack** from your Home Screen—it works offline and stores readings locally on your iPhone.
 
 ### Local / PC Browser
 Because Service Workers and PWA installation require HTTP/HTTPS (not `file://`), serve the directory with any static server:
@@ -55,12 +64,6 @@ python3 -m http.server 8080
 ```
 
 Then open `http://localhost:8080` in your browser.
-
-### Installing on iPhone
-1. Host the static files over HTTPS (e.g., GitHub Pages, Cloudflare Pages, Netlify, or a local Tailscale/LAN HTTPS server).
-2. Open the URL in **Safari** on your iPhone.
-3. Tap the **Share** button and select **Add to Home Screen**.
-4. Launch **BPTrack** from your Home Screen—it works offline and stores readings locally on your iPhone.
 
 ### Running Tests
 ```bash
